@@ -1,0 +1,20 @@
+{
+  "name": "@ipl/gateway",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "@ipl/shared": "1.0.0",
+    "express-rate-limit": "^8.1.0",
+    "http-proxy-middleware": "^3.0.5",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "helmet": "^8.1.0",
+    "morgan": "^1.10.1"
+  }
+}
