@@ -1,0 +1,39 @@
+# Production on your own server (VPS) with automatic HTTPS via Caddy.
+#
+#   1. Point two DNS A records at the server, e.g. app.example.com and api.example.com
+#   2. Create .env with APP_DOMAIN, API_DOMAIN, CORS_ORIGIN, TRUST_PROXY=1, JWT_SECRET, ADMIN_PASSWORD
+#      (see docs/DEPLOYMENT.md, section C)
+#   3. docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# Only Caddy is reachable from the internet (ports 80/443). MongoDB, the services and the
+# frontend container are on the private Docker network.
+services:
+  mongo:
+    ports: !reset []
+
+  # CORS_ORIGIN (https://<APP_DOMAIN>) and TRUST_PROXY=1 come from .env and apply to every service.
+  gateway:
+    ports: !reset []
+
+  frontend:
+    ports: !reset []
+    build:
+      args: { NEXT_PUBLIC_API_URL: "https://${API_DOMAIN:?set API_DOMAIN in .env}" }
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?set APP_DOMAIN in .env}
+      API_DOMAIN: ${API_DOMAIN}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on: [gateway, frontend]
+
+volumes:
+  caddy-data:
+  caddy-config:

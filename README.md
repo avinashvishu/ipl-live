@@ -6,7 +6,7 @@ Register, follow your IPL teams (or only the fields you care about) and get noti
 * **Backend:** Express 5 microservices (gateway, auth, team, notification, match) · Mongoose · `ws`
 * **Database:** MongoDB 8 replica set (change streams)
 
-See **[docs/FLOW.md](docs/FLOW.md)** for the architecture, flow diagrams and the full endpoint reference.
+See **[docs/FLOW.md](docs/FLOW.md)** for the architecture, flow diagrams and the full endpoint reference, and **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** to put it online (MongoDB Atlas + Render + Vercel, Railway, or your own server).
 
 ## Quick start (local development)
 
@@ -49,6 +49,7 @@ A plain standalone `mongod` also works: set `MONGO_URI=mongodb://localhost:27017
 ### Everything in Docker
 
 ```bash
+# needs JWT_SECRET (32+ random chars) in .env, because the containers run in production mode
 docker compose up --build
 ```
 

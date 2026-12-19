@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Self-contained server bundle for Docker / VPS deployments (Vercel ignores this).
+  output: 'standalone',
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

@@ -8,7 +8,12 @@ dotenv.config({ path: path.resolve(here, '../../../.env'), quiet: true });
 
 const num = (v, d) => (v === undefined || v === '' ? d : Number(v));
 
+const isProduction = process.env.NODE_ENV === 'production';
+
 export const config = {
+  isProduction,
+  // Number of reverse proxies in front of the gateway (load balancer, CDN). Needed for correct client IPs.
+  trustProxy: num(process.env.TRUST_PROXY, isProduction ? 1 : 0),
   mongoUri: process.env.MONGO_URI || 'mongodb://localhost:27017/?replicaSet=rs0&directConnection=true',
   jwtSecret: process.env.JWT_SECRET || 'dev-secret-change-me',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
@@ -20,7 +25,8 @@ export const config = {
     match: process.env.MATCH_DB || 'ipl_matches',
   },
   ports: {
-    gateway: num(process.env.GATEWAY_PORT, 4000),
+    // Hosting platforms (Render, Railway, Fly, Heroku…) inject PORT for the public service.
+    gateway: num(process.env.GATEWAY_PORT || process.env.PORT, 4000),
     auth: num(process.env.AUTH_PORT, 4001),
     team: num(process.env.TEAM_PORT, 4002),
     notify: num(process.env.NOTIFY_PORT, 4003),
@@ -41,3 +47,9 @@ export const config = {
     intervalMs: num(process.env.SIMULATOR_INTERVAL_MS, 4000),
   },
 };
+
+// Refuse to start in production with the development JWT secret.
+if (isProduction && (!process.env.JWT_SECRET || config.jwtSecret.length < 32 || /change-me/.test(config.jwtSecret))) {
+  console.error('FATAL: set JWT_SECRET to a random string of at least 32 characters in production.');
+  process.exit(1);
+}
