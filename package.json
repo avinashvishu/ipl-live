@@ -2,7 +2,7 @@
   "name": "ipl-live",
   "version": "1.0.0",
   "private": true,
-  "description": "IPL Team Updates - real-time notification service (Next.js + Express microservices + MongoDB)",
+  "description": "IPL Live - real-time IPL team updates and live scorecard",
   "workspaces": [
     "backend/shared",
     "backend/services/*"
@@ -12,13 +12,7 @@
     "start": "concurrently -k -n gateway,auth,teams,notify,match \"npm start -w @ipl/gateway\" \"npm start -w @ipl/auth-service\" \"npm start -w @ipl/team-service\" \"npm start -w @ipl/notification-service\" \"npm start -w @ipl/match-service\"",
     "dev:frontend": "npm run dev --prefix frontend",
     "install:all": "npm install && npm install --prefix frontend",
-    "mongo:up": "docker compose up -d mongo",
-    "seed": "node backend/services/team-service/src/seed-cli.js",
-    "test:e2e": "node scripts/e2e-test.mjs"
-  },
-  "devDependencies": {
-    "ws": "^8.18.3",
-    "mongoose": "^8.19.0"
+    "mongo:up": "docker compose up -d mongo"
   },
   "engines": {
     "node": ">=20.9"

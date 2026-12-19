@@ -1,23 +1,5 @@
-# Full stack:   docker compose up --build        -> http://localhost:3000
-# Only MongoDB: docker compose up -d mongo       -> then `npm run dev` + `npm run dev:frontend`
-x-service: &service
-  build: { context: ., dockerfile: backend/Dockerfile }
-  restart: unless-stopped
-  depends_on: { mongo: { condition: service_healthy } }
-  environment:
-    MONGO_URI: mongodb://mongo:27017/?replicaSet=rs0&directConnection=true
-    NODE_ENV: production
-    # Required: 32+ random characters (openssl rand -hex 32). Services refuse to start without it.
-    JWT_SECRET: ${JWT_SECRET:-}
-    CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
-    TRUST_PROXY: ${TRUST_PROXY:-0}
-    AUTH_SERVICE_URL: http://auth-service:4001
-    TEAM_SERVICE_URL: http://team-service:4002
-    NOTIFY_SERVICE_URL: http://notification-service:4003
-    MATCH_SERVICE_URL: http://match-service:4004
-    ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
-    ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
-
+# Local MongoDB (single-node replica set, needed for change streams).
+# Start with: docker compose up -d mongo
 services:
   mongo:
     image: mongo:8
@@ -25,43 +7,11 @@ services:
     ports: ["27017:27017"]
     volumes: [mongo-data:/data/db]
     healthcheck:
-      # Initiates the single-node replica set on first boot (needed for change streams).
       test: ["CMD", "mongosh", "--quiet", "--eval", "try { rs.status().ok } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'localhost:27017' }] }).ok }"]
       interval: 5s
       timeout: 10s
       retries: 20
       start_period: 5s
-
-  auth-service:
-    <<: *service
-    command: ["npm", "start", "-w", "@ipl/auth-service"]
-
-  team-service:
-    <<: *service
-    command: ["npm", "start", "-w", "@ipl/team-service"]
-
-  notification-service:
-    <<: *service
-    command: ["npm", "start", "-w", "@ipl/notification-service"]
-    depends_on: { mongo: { condition: service_healthy }, team-service: { condition: service_started } }
-
-  match-service:
-    <<: *service
-    command: ["npm", "start", "-w", "@ipl/match-service"]
-    depends_on: { mongo: { condition: service_healthy }, team-service: { condition: service_started } }
-
-  gateway:
-    <<: *service
-    command: ["npm", "start", "-w", "@ipl/gateway"]
-    ports: ["4000:4000"]
-    depends_on: [auth-service, team-service, notification-service, match-service]
-
-  frontend:
-    build:
-      context: ./frontend
-      args: { NEXT_PUBLIC_API_URL: "${NEXT_PUBLIC_API_URL:-http://localhost:4000}" }
-    ports: ["3000:3000"]
-    depends_on: [gateway]
 
 volumes:
   mongo-data:

@@ -1,6 +1,3 @@
-# One image for every backend microservice.
-#  - Default command runs ALL five services in one container (gateway listens on $PORT or 4000).
-#  - docker-compose / Kubernetes override the command to run one service per container.
 FROM node:22-alpine
 WORKDIR /app
 COPY package.json package-lock.json ./
